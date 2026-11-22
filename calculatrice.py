@@ -1,59 +1,41 @@
 class Calculatrice:
-    def __init__(self, addition, soustraction, multiplication, division):
-        self.addition = addition
-        self.soustraction = soustraction
-        self.multiplication = multiplication
-        self.division = division
+    def __init__(self):
+        self.operations = {
+            "+": self.addition,
+            "-": self.soustraction,
+            "*": self.multiplication,
+            "/": self.division,
+        }
 
-    def add(self, a, b):
+    def addition(self, a, b):
         return a + b
 
-    def sou(self, a, b):
+    def soustraction(self, a, b):
         return a - b
 
-    def mul(self, a, b):
+    def multiplication(self, a, b):
         return a * b
 
-    def div(self, a, b):
+    def division(self, a, b):
         return a / b
 
-
-OPERATION = {
-    "addition": "+",
-    "soustraction": "-",
-    "multiplication": "*",
-    "division": "/",
-}
+    def calcul(self, op, a, b):
+        if op not in self.operations:
+            raise ValueError(f"{op} n'est pas pris en charge.")
+        action = self.operations[op]
+        return action(a, b)
 
 
-def fonction_calcul():
-
-    cal = Calculatrice(
-        OPERATION["addition"],
-        OPERATION["soustraction"],
-        OPERATION["multiplication"],
-        OPERATION["division"],
-    )
+if __name__ == "__main__":
+    calculatrice = Calculatrice()
     try:
-        num_1 = int(input("Entrer un nombre: "))
-        choice_operation = input("Choisissez: +, -, *, /: ")
-        num_2 = int(input("Entrer un deuxieme nombre: "))
+        num_1 = float(input("Entrer un nombre: "))
+        operateur = input("Choisissez: +, -, *, /: ")
+        num_2 = float(input("Entrer un deuxieme nombre: "))
 
-        match choice_operation:
-            case cal.addition:
-                calcul = cal.add(num_1, num_2)
-                print(calcul)
-            case cal.soustraction:
-                calcul = cal.sou(num_1, num_2)
-                print(calcul)
-            case cal.multiplication:
-                calcul = cal.mul(num_1, num_2)
-                print(calcul)
-            case cal.division:
-                calcul = cal.div(num_1, num_2)
-                print(calcul)
+        resultat = calculatrice.calcul(operateur, num_1, num_2)
+        print(resultat)
     except ZeroDivisionError:
         print("Vous ne pouvez pas diviser par 0.")
-
-
-fonction_calcul()
+    except ValueError as erreur:
+        print(erreur)
