@@ -7,19 +7,28 @@ def operation(name):
         case "+" | "-" | "*" | "/":
             if etat["saisie"] == "":
                 return
+            elif etat["premier"]:
+                etat["valider"] = False
+                calcul()
+                etat["operateur"] = name
+                afficher()
             else:
+                etat["valider"] = False
                 etat["operateur"] = name
                 etat["premier"] = etat["saisie"]
                 etat["saisie"] = ""
                 afficher()
         case "7" | "8" | "9" | "4" | "5" | "6" | "1" | "2" | "3" | "0":
+            if etat["valider"]:
+                suppression()
             etat["saisie"] += name
-            text_erreur_division_string.set("")
             afficher()
+
         case "=":
             if etat["saisie"] == "" or etat["premier"] == "":
                 return
             else:
+                etat["valider"] = True
                 calcul()
         case "C":
             suppression()
@@ -30,6 +39,7 @@ def suppression():
     etat["operateur"] = ""
     etat["saisie"] = ""
     etat["resultat"] = 0
+    etat["valider"] = False
 
     text_erreur_division_string.set("")
 
@@ -46,8 +56,7 @@ def afficher():
 def calcul():
     verificateur()
     etat["saisie"] = ""
-    etat["premier"] = ""
-    etat["operateur"] = ""
+    etat["premier"] = str(etat["resultat"])
     afficher()
 
 
@@ -55,15 +64,17 @@ def verificateur():
     try:
         match etat["operateur"]:
             case "+":
-                etat["resultat"] = int(etat["premier"]) + int(etat["saisie"])
+                etat["resultat"] = float(etat["premier"]) + int(etat["saisie"])
             case "-":
-                etat["resultat"] = int(etat["premier"]) - int(etat["saisie"])
+                etat["resultat"] = float(etat["premier"]) - int(etat["saisie"])
             case "*":
-                etat["resultat"] = int(etat["premier"]) * int(etat["saisie"])
+                etat["resultat"] = float(etat["premier"]) * int(etat["saisie"])
             case "/":
-                etat["resultat"] = int(etat["premier"]) / int(etat["saisie"])
-    except ValueError:
-        print("Erreur")
+                etat["resultat"] = float(etat["premier"]) / int(etat["saisie"])
+        if float(etat["resultat"]).is_integer():
+            etat["resultat"] = int(etat["resultat"])
+    except ValueError as e:
+        print(f"Erreur: {e}")
     except ZeroDivisionError:
         text_erreur_division_string.set("Vous ne pouvez pas diviser par 0.")
         etat["resultat"] = ""
@@ -90,7 +101,13 @@ OPERATION = [
 ]
 
 # Dictionnaitre Etat
-etat = {"saisie": "", "premier": "", "operateur": "", "resultat": 0}
+etat = {
+    "saisie": "",
+    "premier": "",
+    "operateur": "",
+    "resultat": 0,
+    "valider": False,
+}
 
 
 # Initialisation
@@ -113,6 +130,7 @@ text_premier_string = StringVar()
 text_premier = ttk.Label(ecran, textvariable=text_premier_string, anchor=E)
 text_premier.grid(row=0, column=0, sticky=(W, E))
 
+
 text_operation_string = StringVar()
 text_operation = ttk.Label(ecran, textvariable=text_operation_string, anchor=E)
 text_operation.grid(row=0, column=1, sticky=E, padx=(4, 0))
@@ -123,6 +141,7 @@ text_saisie = ttk.Label(
     ecran, textvariable=text_saisie_string, anchor=E, font=("Segoe UI", 20)
 )
 text_saisie.grid(row=1, column=0, columnspan=2, sticky=(W, E))
+
 
 # Ligne 2 : le résultat
 text_resultat_string = StringVar()
