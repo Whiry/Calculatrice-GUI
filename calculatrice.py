@@ -4,117 +4,115 @@ from tkinter import ttk
 
 class Calculatrice:
     def __init__(self):
-        self.bouton_operations = [
-            "7",
-            "8",
-            "9",
-            "4",
-            "5",
-            "6",
-            "1",
-            "2",
-            "3",
-            "0",
-            "+",
-            "-",
-            "*",
-            "/",
-            "=",
-            "C",
-        ]
         self.saisie = ""
         self.premier = ""
         self.operateur = ""
         self.resultat = 0
         self.valider = False
+        self.division_zero_text = ""
 
     def operation(self, name):
         match name:
             case "+" | "-" | "*" | "/":
-                if calculatrice.saisie == "":
+                if self.saisie == "":
                     return
-                elif calculatrice.premier:
-                    calculatrice.valider = False
+                elif self.premier:
+                    self.valider = False
                     self.calcul()
-                    calculatrice.operateur = name
-                    self.afficher()
+                    self.operateur = name
                 else:
-                    calculatrice.valider = False
-                    calculatrice.operateur = name
-                    calculatrice.premier = calculatrice.saisie
-                    calculatrice.saisie = ""
-                    self.afficher()
+                    self.valider = False
+                    self.operateur = name
+                    self.premier = self.saisie
+                    self.saisie = ""
             case "7" | "8" | "9" | "4" | "5" | "6" | "1" | "2" | "3" | "0":
-                if calculatrice.valider:
+                if self.valider:
                     self.suppression()
-                calculatrice.saisie += name
-                self.afficher()
+                self.saisie += name
 
             case "=":
-                if calculatrice.saisie == "" or calculatrice.premier == "":
+                if self.saisie == "" or self.premier == "":
                     return
                 else:
-                    calculatrice.valider = True
+                    self.valider = True
                     self.calcul()
             case "C":
                 self.suppression()
 
     def verificateur(self):
         try:
-            match calculatrice.operateur:
+            match self.operateur:
                 case "+":
-                    calculatrice.resultat = float(calculatrice.premier) + int(
-                        calculatrice.saisie
-                    )
+                    self.resultat = float(self.premier) + int(self.saisie)
                 case "-":
-                    calculatrice.resultat = float(calculatrice.premier) - int(
-                        calculatrice.saisie
-                    )
+                    self.resultat = float(self.premier) - int(self.saisie)
                 case "*":
-                    calculatrice.resultat = float(calculatrice.premier) * int(
-                        calculatrice.saisie
-                    )
+                    self.resultat = float(self.premier) * int(self.saisie)
                 case "/":
-                    calculatrice.resultat = float(calculatrice.premier) / int(
-                        calculatrice.saisie
-                    )
-            if float(calculatrice.resultat).is_integer():
-                calculatrice.resultat = int(calculatrice.resultat)
+                    self.resultat = float(self.premier) / int(self.saisie)
+            if float(self.resultat).is_integer():
+                self.resultat = int(self.resultat)
         except ValueError as e:
             print(f"Erreur: {e}")
         except ZeroDivisionError:
-            text_erreur_division_string.set("Vous ne pouvez pas diviser par 0.")
-            calculatrice.resultat = ""
+            self.division_zero_text = "Vous ne pouvez pas diviser par 0."
+            self.resultat = ""
 
     def calcul(self):
         self.verificateur()
-        calculatrice.saisie = ""
-        calculatrice.premier = str(calculatrice.resultat)
-        self.afficher()
-
-    def afficher(self):
-        text_premier_string.set(calculatrice.premier)
-        text_operation_string.set(calculatrice.operateur)
-        text_saisie_string.set(calculatrice.saisie)
-        text_resultat_string.set(calculatrice.resultat)
+        self.saisie = ""
+        self.premier = str(self.resultat)
 
     def suppression(self):
-        calculatrice.premier = ""
-        calculatrice.operateur = ""
-        calculatrice.saisie = ""
-        calculatrice.resultat = 0
-        calculatrice.valider = False
+        self.premier = ""
+        self.operateur = ""
+        self.saisie = ""
+        self.resultat = 0
+        self.valider = False
 
-        text_erreur_division_string.set("")
+        self.division_zero_text = ""
 
-        self.afficher()
 
+calculatrice = Calculatrice()
+
+
+def afficher():
+    text_premier_string.set(calculatrice.premier)
+    text_operation_string.set(calculatrice.operateur)
+    text_saisie_string.set(calculatrice.saisie)
+    text_resultat_string.set(calculatrice.resultat)
+
+    text_erreur_division_string.set(calculatrice.division_zero_text)
+
+
+def btn_logique(name):
+    calculatrice.operation(name)
+    afficher()
+
+
+BOUTON_OPERATIONS = [
+    "7",
+    "8",
+    "9",
+    "4",
+    "5",
+    "6",
+    "1",
+    "2",
+    "3",
+    "0",
+    "+",
+    "-",
+    "*",
+    "/",
+    "=",
+    "C",
+]
 
 # Initialisation
 root = Tk()
 root.title("Calculatrice")
 root_principal = ttk.Frame(root, padding=(6, 6, 6, 6))
-calculatrice = Calculatrice()
 
 
 NB_COLONNES = 4
@@ -160,18 +158,16 @@ text_erreur_division = ttk.Label(
 text_erreur_division.grid(row=3, column=0, columnspan=2, sticky=(W, E))
 
 # Boutons : décalés d'une ligne (+ 1), parce que la ligne 0 est prise par l'écran
-for index, name in enumerate(calculatrice.bouton_operations):
+for index, name in enumerate(BOUTON_OPERATIONS):
     ligne = index // NB_COLONNES + 1
     colonne = index % NB_COLONNES
 
     btn = ttk.Button(root_principal, text=name)
-    btn.config(command=lambda idx=name: calculatrice.operation(idx))
+    btn.config(command=lambda idx=name: btn_logique(idx))
     btn.grid(row=ligne, column=colonne, sticky=(N, W, E, S), padx=2, pady=2)
 
 # Les colonnes et les lignes de boutons s'agrandissent avec la fenêtre
-nb_lignes_boutons = (
-    len(calculatrice.bouton_operations) + NB_COLONNES - 1
-) // NB_COLONNES
+nb_lignes_boutons = (len(BOUTON_OPERATIONS) + NB_COLONNES - 1) // NB_COLONNES
 for colonne in range(NB_COLONNES):
     root_principal.columnconfigure(colonne, weight=1)
 for ligne in range(1, nb_lignes_boutons + 1):
@@ -185,5 +181,6 @@ root.rowconfigure(0, weight=1)
 
 root.update_idletasks()
 root.minsize(root.winfo_reqwidth(), root.winfo_reqheight())
+afficher()
 
 root.mainloop()
