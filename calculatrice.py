@@ -1,3 +1,7 @@
+from tkinter import *
+from tkinter import ttk
+
+
 class Calculatrice:
     def __init__(self):
         self.operations = {
